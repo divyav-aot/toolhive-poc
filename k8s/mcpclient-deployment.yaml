@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-client
+  namespace: dv-k8-ns
+  labels:
+    app: mcp-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-client
+  template:
+    metadata:
+      labels:
+        app: mcp-client
+    spec:
+      # If using private images, add imagePullSecrets:
+      # imagePullSecrets:
+      # - name: ghcr-secret
+      containers:
+      - name: mcp-client
+        image: ghcr.io/divyav-aot/mcp-client:latest
+        env:
+        - name: MCP_SERVER_URL
+          # ToolHive creates the service as: mcp-<mcpserver-name>-proxy
+          # For MCPServer named "simple-mcp-server", the service is "mcp-simple-mcp-server-proxy"
+          # You can also use the full FQDN: http://mcp-simple-mcp-server-proxy.dv-k8-ns.svc.cluster.local:8080
+          value: "http://mcp-simple-mcp-server-proxy:8080"
+        resources:
+          limits:
+            cpu: '100m'
+            memory: '128Mi'
+          requests:
+            cpu: '50m'
+            memory: '64Mi'
+        # Run tests first, then keep container running for interactive access
+        # The test client runs tests and exits, so we keep it running
+        command: ["/bin/sh", "-c", "python client.py; echo 'Tests completed. Container will keep running for 1 hour.'; sleep 3600"]
+        # For interactive chatbot access, exec into the pod:
+        # kubectl exec -it -n dv-k8-ns deployment/mcp-client -- python chatbot.py
+

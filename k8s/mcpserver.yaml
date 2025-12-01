@@ -1,0 +1,23 @@
+apiVersion: toolhive.stacklok.dev/v1alpha1
+kind: MCPServer
+metadata:
+  name: simple-mcp-server
+  namespace: dv-k8-ns
+spec:
+  image: ghcr.io/divyav-aot/simple-mcp-server:latest
+  transport: streamable-http
+  mcpPort: 8080
+  proxyPort: 8080
+  resources:
+    limits:
+      cpu: '200m'
+      memory: '256Mi'
+    requests:
+      cpu: '100m'
+      memory: '128Mi'
+  # Note: If images are private, you may need to:
+  # 1. Make images public on GitHub (easiest), OR
+  # 2. Create image pull secret and add to service account:
+  #    kubectl create secret docker-registry ghcr-secret --docker-server=ghcr.io --docker-username=divyav-aot --docker-password=YOUR_TOKEN -n dv-k8-ns
+  #    kubectl patch serviceaccount default -n dv-k8-ns -p '{"imagePullSecrets":[{"name":"ghcr-secret"}]}'
+
